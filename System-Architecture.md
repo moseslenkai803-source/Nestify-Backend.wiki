@@ -1,0 +1,31 @@
+<h1><span>System Architecture</span></h1><h2><span>1. Overview</span></h2><p><span>Nestify Backend is a modular backend application built with </span><strong><span>FastAPI</span></strong><span>, </span><strong><span>SQLAlchemy</span></strong><span>, and </span><strong><span>PostgreSQL with PostGIS</span></strong><span>.</span></p><p><span>It provides the API and business logic that support Nestify's property identity, property management, address plate operations, verification, and marketplace-related workflows.</span></p><p><span>The application follows a modular monolith architecture. Its domain capabilities are organized into separate modules within one application, rather than deployed as independent microservices.</span></p><p><span>A separate background worker handles asynchronous email outbox processing.</span></p><h2><span>2. High-Level Architecture</span></h2><p><span>The system consists of the following major components:</span></p><ol start="1"><li><p><strong><span>API Layer</span></strong><span> – receives HTTP requests and returns responses.</span></p></li><li><p><strong><span>Service Layer</span></strong><span> – implements business rules and application workflows.</span></p></li><li><p><strong><span>Repository Layer</span></strong><span> – handles database queries and persistence operations.</span></p></li><li><p><strong><span>Model Layer</span></strong><span> – defines database entities and relationships.</span></p></li><li><p><strong><span>Schema Layer</span></strong><span> – validates incoming data and structures API responses.</span></p></li><li><p><strong><span>Core Layer</span></strong><span> – contains configuration, security, authorization constants, and shared application logic.</span></p></li><li><p><strong><span>Database Layer</span></strong><span> – manages SQLAlchemy sessions and database connections.</span></p></li><li><p><strong><span>Background Worker</span></strong><span> – processes asynchronous email outbox tasks.</span></p></li></ol><h3><span>Request Flow</span></h3><pre><code><span>flowchart TD
+    A[Frontend / API Client] --&gt; B[FastAPI Application]
+    B --&gt; C[API v1 Router]
+    C --&gt; D[API Endpoints]
+    D --&gt; E[Authentication and Authorization]
+    E --&gt; F[Service Layer]
+    F --&gt; G[Repository Layer]
+    G --&gt; H[(PostgreSQL + PostGIS)]
+    H --&gt; G
+    G --&gt; F
+    F --&gt; D
+    D --&gt; I[API Response]
+
+    F -. Email Outbox Operations .-&gt; H
+    J[Email Outbox Worker] --&gt; H
+    J --&gt; K[Email Service / SMTP Provider]</span></code></pre><p><span>The diagram represents the main architectural flow. Specific endpoints may use different combinations of dependencies and services.</span></p><h2><span>3. Technology Stack</span></h2>
+Component | Technology | Responsibility
+-- | -- | --
+Backend framework | FastAPI | HTTP API and request handling
+Language | Python 3.12 | Application logic
+Data validation | Pydantic | Request and response validation
+ORM | SQLAlchemy 2.0 | Database interaction
+Database | PostgreSQL | Persistent relational data
+Geospatial extension | PostGIS | Geographic and spatial data
+Migrations | Alembic | Database schema versioning
+Authentication | JWT | Token-based authentication
+Cache / rate limiting | Redis | Shared rate-limit state
+Background processing | Python worker | Email outbox processing
+Deployment | Render | Application hosting and managed services
+
+<p><span>The readiness endpoint checks database connectivity. In staging and production, it also checks Redis availability.</span></p><p><span>A failed required dependency check returns HTTP 503.</span></p><h2><span>11. Architectural Principles</span></h2><p><span>The backend follows these engineering principles:</span></p><ul><li><p><strong><span>Separation of concerns:</span></strong><span> API, services, repositories, models, and schemas have distinct responsibilities.</span></p></li><li><p><strong><span>Transactional integrity:</span></strong><span> Important state changes should be committed or rolled back consistently.</span></p></li><li><p><strong><span>Evidence-based operations:</span></strong><span> Property and plate workflows should rely on recorded evidence rather than unsupported assertions.</span></p></li><li><p><strong><span>Explicit authorization:</span></strong><span> Access should be checked against the actor's role, clearance, and relevant property permissions.</span></p></li><li><p><strong><span>Version-controlled schema:</span></strong><span> Database evolution should be managed through Alembic migrations.</span></p></li><li><p><strong><span>Testability:</span></strong><span> Business logic and database workflows should be covered by automated tests.</span></p></li><li><p><strong><span>Operational separation:</span></strong><span> Background work should not unnecessarily block API request handling.</span></p></li></ul><h2><span>12. Architecture Boundaries and Future Evolution</span></h2><p><span>The current backend is a modular monolith with a separately operated email worker.</span></p><p><span>It should not be described as a microservices architecture.</span></p><p><span>Future capabilities may introduce additional services or integrations as operational requirements justify them. Such changes should preserve clear domain boundaries and avoid unnecessary distributed-system complexity.</span></p><p><span>The architecture should evolve based on demonstrated scale, reliability, security, and operational needs.</span></p><h2><span>13. Related Documentation</span></h2><ul><li><p><span>README – Project overview and setup.</span></p></li><li><p><span>Getting Started – Local development environment.</span></p></li><li><p><span>Database &amp; Migrations – Database structure and migration practices.</span></p></li><li><p><span>Authentication &amp; Authorization – Identity and access control.</span></p></li><li><p><span>Property &amp; Address Plate Lifecycle – Core operational workflows.</span></p></li><li><p><span>API Reference – Available API endpoints.</span></p></li><li><p><span>Testing &amp; Quality Assurance – Test strategy and execution.</span></p></li><li><p><span>Deployment &amp; Operations – Hosting and runtime configuration.</span></p></li></ul>
